@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>📱 GO CUOTAS — Calculadora (compartida)</title>
+<style>
+  :root {
+    --azul: #1f4e79;
+    --azul-claro: #ddebf7;
+    --verde: #d4edda;
+    --amarillo: #fff3cd;
+    --rojo: #f8d7da;
+    --gris: #f2f2f2;
+    --texto: #212529;
+
+    /* Marca PLUSPHONE (naranja) */
+    --marca: #ff5a00;
+    --marca-oscuro: #e04e00;
+    --marca-claro: #ffd6c2;
+    --marca-borde: #ffb08a;
+    --marca-fondo: #fff3ec;
+
+    /* Base */
+    --blanco: #ffffff;
+    --radio-pildora: 999px;
+    --texto-sm: .8rem;
+    --texto-md: .92rem;
+    --texto-xl: 1.5rem;
+    --transicion: .15s ease;
+    --fuente: "Segoe UI", system-ui, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--texto); background: #f7f9fc; padding-bottom: 60px;
+  }
+  header { background: var(--marca); color: var(--blanco); padding: 18px 24px; text-align: center; font-family: var(--fuente); }
+  header h1 { margin: 0 0 6px 0; font-size: var(--texto-xl); font-weight: 600; color: var(--blanco); }
+  header .reglas { margin: 0; font-size: var(--texto-sm); line-height: 1.5; opacity: .85; color: var(--blanco); }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 20px 16px; }
+  .drop {
+    border: 3px dashed #9fb8d1; border-radius: 14px; background: #fff;
+    padding: 30px 20px; text-align: center; cursor: pointer;
+    transition: background .15s, border-color .15s; margin-bottom: 18px;
+  }
+  .drop.dragover { background: var(--azul-claro); border-color: var(--azul); }
+  .drop p { margin: 4px 0; font-size: 1.05rem; }
+  .drop .small { color: #666; font-size: 0.85rem; }
+  .card {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+    padding: 18px 20px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  }
+  .card h2 { margin: 0 0 10px 0; font-size: 1.2rem; color: var(--azul); }
+  .small { color: #666; font-size: 0.85rem; }
+  .hidden { display: none; }
+  .estado { margin-bottom: 14px; }
+  .estado.error { background: var(--rojo); color: #721c24; padding: 12px 14px; border-radius: 8px; border: 1px solid #dc3545; }
+  .estado.info { color: #0c5460; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e8eef4; }
+  th { background: var(--azul); color: #fff; white-space: nowrap; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  button {
+    background: var(--azul); color: #fff; border: none; border-radius: 8px;
+    padding: 10px 14px; font-size: 0.92rem; cursor: pointer;
+  }
+  button:hover { background: #163d5e; }
+  button.ghost { background: #fff; color: var(--azul); border: 1px solid var(--azul); }
+  button.success { background: #28a745; }
+  button.success:hover { background: #1f8a36; }
+  button.danger { background: #b02a37; }
+  button.danger:hover { background: #8c1f2a; }
+  input, select {
+    padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+    font-size: 0.95rem; font-family: inherit;
+  }
+  input.amarillo { background: var(--amarillo); border: 1px solid #e0a800; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 620px) { .grid2 { grid-template-columns: 1fr; } }
+  .uploads { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+  .uploads .card { margin-bottom: 0; }
+  @media (max-width: 620px) { .uploads { grid-template-columns: 1fr; } }
+  .campo label { display: block; font-size: 0.85rem; color: #55708a; margin-bottom: 4px; }
+  .campo input, .campo select { width: 100%; }
+  .metricas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .metrica {
+    flex: 1; min-width: 150px; background: #f0f6fb; border: 1px solid #d7e5f2;
+    border-radius: 10px; padding: 12px 14px;
+  }
+  .metrica .lab { font-size: 0.78rem; color: #55708a; }
+  .metrica .val { font-size: 1.25rem; font-weight: bold; color: var(--azul); }
+  .resultado { margin-top: 16px; border-top: 1px solid #e8eef4; padding-top: 14px; }
+  .resultado h3 { margin: 14px 0 8px; font-size: 1.05rem; color: var(--azul); }
+  textarea {
+    width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px;
+    font-family: inherit; font-size: 0.95rem; resize: vertical; line-height: 1.5;
+  }
+  .botones { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+  .item {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 8px 12px; border-bottom: 1px solid #eef2f6; font-size: 0.9rem;
+  }
+  .item:hover { background: #f7fafc; }
+  .item .info { flex: 1; }
+  .item .info .nom { font-weight: bold; }
+  .item .info .det { color: #666; font-size: 0.8rem; }
+  .item button { padding: 6px 10px; font-size: 0.82rem; }
+  table input { width: 100%; padding: 5px 8px; font-size: 0.9rem; }
+  footer {
+    position: fixed; bottom: 0; left: 0; right: 0; background: #1b3d5c;
+    color: #cfe3f5; text-align: center; font-size: 0.82rem; padding: 8px;
+  }
+  footer b { color: #fff; }
+
+  /* ---- pestañas ---- */
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+    background: var(--marca); margin: 0 auto; padding: 0 16px 16px;
+    font-family: var(--fuente);
+  }
+  .tab {
+    background: transparent; color: var(--blanco); border: 1px solid transparent;
+    border-radius: var(--radio-pildora); padding: 9px 18px; font-size: var(--texto-md);
+    cursor: pointer; font-weight: 500; transition: var(--transicion);
+  }
+  .tab:hover { background: var(--marca-oscuro); color: var(--blanco); }
+  .tab.active { background: var(--blanco); color: var(--marca-oscuro); border-color: var(--blanco); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ---- botones toggle (recargos: revendedores / Lucas) ---- */
+  button.toggle {
+    background: #fff; color: #55708a; border: 1px solid #cbd5e1;
+    padding: 8px 16px; font-weight: 600;
+  }
+  button.toggle:hover { background: #f0f6fb; }
+  button.toggle.on {
+    background: #28a745; color: #fff; border-color: #1f8a36;
+  }
+  button.toggle.on:hover { background: #1f8a36; }
+
+  /* ---- extras (renglones dinámicos con buscador) ---- */
+  .extraFijo {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: #f0f6fb; border: 1px solid #d7e5f2; border-radius: 8px;
+    padding: 8px 12px; margin-top: 8px; font-size: 0.9rem;
+  }
+  .extraFijo .nom { font-weight: bold; }
+  .extraFijo .det { color: #55708a; font-size: 0.82rem; }
+  .cat {
+    display: inline-block; background: var(--azul-claro); color: var(--azul);
+    border-radius: 10px; padding: 0 6px; font-size: 0.72rem; font-weight: 600; vertical-align: middle;
+  }
+  .extraFijo button { padding: 4px 10px; }
+  .extraFijo .qtywrap { display: flex; align-items: center; gap: 8px; }
+  .qty { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .qty button { width: 26px; height: 26px; padding: 0; line-height: 1; font-size: .95rem; }
+  .qty button:disabled { opacity: .4; cursor: not-allowed; }
+  .qty .n { min-width: 20px; text-align: center; font-weight: 700; }
+  .qty .sub { min-width: 70px; text-align: right; font-weight: 600; color: var(--azul); }
+  .extraRow { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .extraRow .num-tag { flex: 0 0 auto; font-size: 0.85rem; color: #55708a; }
+  .combo { position: relative; flex: 1; }
+  .combo input { width: 100%; }
+  .comboList {
+    position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 2px);
+    background: #fff; border: 1px solid #cbd5e1; border-radius: 8px;
+    max-height: 260px; overflow: auto; box-shadow: 0 6px 16px rgba(0,0,0,.12);
+  }
+  .comboList .item { cursor: pointer; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>📱 GO CUOTAS — Calculadora de Cuotas</h1>
+    <p class="reglas">
+      🔢 <b>9 cuotas</b> (1 para retirar + 8 automáticas) ·
+      💸 interés del <b id="reglaInteres">25%</b> sobre el precio ·
+      📋 copiá el mensaje listo para WhatsApp.
+    </p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="calc">🧮 Calculadora</button>
+    <button class="tab" data-tab="config">⚙️ Configuración</button>
+  </nav>
+
+  <div class="wrap">
+    <!-- ===== Pestaña Calculadora ===== -->
+    <div id="tabCalc" class="tab-panel active">
+
+      <section class="card">
+        <h2>🧮 Calculadora</h2>
+        <div class="grid2">
+          <div class="campo">
+            <label>1) Monto que le aprueban al cliente ($)</label>
+            <input type="text" id="inputLimite" class="amarillo" inputmode="numeric" placeholder="Ej: 273000">
+          </div>
+          <div class="campo">
+            <label>2) Celular</label>
+            <select id="selectModelo"></select>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;">
+          <label>Recargos (se aplican al precio base, antes del interés)</label>
+          <div class="botones">
+            <button type="button" id="btnRevendedor" class="toggle">revendedores +10%</button>
+            <button type="button" id="btnLucas" class="toggle">Lucas +30%</button>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;">
+          <label>3) Accesorios / extras</label>
+          <p id="extrasAviso" class="small" style="margin:6px 0 0;">Los <b>celulares</b> ya están disponibles. Para sumar accesorios, electrodomésticos, tablets o notebooks, cargá el stock en la pestaña <b>Configuración</b>.</p>
+          <div id="listaExtras"></div>
+        </div>
+
+        <div id="resultado" class="resultado hidden">
+          <h3>4) Detalle de las cuotas</h3>
+          <div class="metricas">
+            <div class="metrica"><div class="lab">Precio base (celular + extras)</div><div class="val" id="resBase">$0</div></div>
+            <div class="metrica"><div class="lab">Precio con interés</div><div class="val" id="resPrecio">$0</div></div>
+            <div class="metrica"><div class="lab">Para retirar (1ª cuota)</div><div class="val" id="resRetirar">$0</div></div>
+            <div class="metrica"><div class="lab">8 cuotas restantes de</div><div class="val" id="resCuota">$0</div></div>
+            <div class="metrica"><div class="lab">Total que paga el cliente</div><div class="val" id="resTotal">$0</div></div>
+          </div>
+          <h3>5) Mensaje para WhatsApp</h3>
+          <textarea id="msgText" readonly rows="5"></textarea>
+          <div class="botones">
+            <button id="btnCopiar" class="success">📋 Copiar mensaje</button>
+            <span id="copiaEstado" class="small"></span>
+          </div>
+        </div>
+        <p id="avisoResultado" class="small" style="margin-top:14px;">Completá el <b>monto aprobado</b> y elegí un <b>celular</b> para ver el cálculo y el mensaje.</p>
+      </section>
+    </div>
+
+    <!-- ===== Pestaña Configuración ===== -->
+    <div id="tabConfig" class="tab-panel">
+      <div class="uploads">
+        <section class="card">
+          <h2>📁 Stock de accesorios</h2>
+          <div id="dropZone" class="drop">
+            <p>📁 <b>Arrastrá acá</b> el archivo <b>Informe_Stock_Articulos</b> (.xls / .xlsx)</p>
+            <p class="small">o hacé clic para elegirlo. Sirve para buscar accesorios y armar el presupuesto.</p>
+          </div>
+          <input type="file" id="fileInput" accept=".xls,.xlsx" hidden>
+          <div id="estado" class="estado"></div>
+          <p id="stockInfo" class="small">Todavía no cargaste ningún stock.</p>
+        </section>
+
+        <section class="card">
+          <h2>📱 Stock de celulares</h2>
+          <div id="dropZoneCelus" class="drop">
+            <p>📱 <b>Arrastrá acá</b> el archivo <b>PLANILLA PRECIOS PUBLICO</b> (.xls / .xlsx)</p>
+            <p class="small">o hacé clic para elegirlo. Carga los celulares nuevos y usados (extras).</p>
+          </div>
+          <input type="file" id="fileInputCelus" accept=".xls,.xlsx,.ods" hidden>
+          <div id="estadoCelus" class="estado"></div>
+          <p id="celusInfo" class="small">Todavía no cargaste celulares. Se usan los precargados.</p>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2>📱 Modelos de celular</h2>
+        <p class="small">Editá los modelos y sus precios base. Se guardan solos.</p>
+        <table id="tablaModelos">
+          <thead><tr><th>Modelo</th><th class="num">Precio base ($)</th><th style="width:90px;"></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="botones">
+          <input type="text" id="nuevoModelo" placeholder="Nuevo modelo">
+          <input type="text" id="nuevoPrecio" placeholder="Precio base" inputmode="numeric" style="width:140px;">
+          <button id="btnAgregarModelo">+ Agregar</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>⚙️ Configuración</h2>
+        <div class="grid2">
+          <div class="campo">
+            <label>Interés (%)</label>
+            <input type="number" id="inputInteres" min="0" step="0.5" value="25">
+          </div>
+          <div class="campo">
+            <label>Cuotas totales</label>
+            <input type="number" id="inputCuotas" value="9" readonly>
+          </div>
+        </div>
+        <div class="botones">
+          <button id="btnBorrar" class="danger">🗑️ Borrar datos guardados</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer>GO CUOTAS · Calculadora de cuotas · <b>v<span id="versionTag"></span></b> · versión compartida · datos del local · solo lectura</footer>
+
+  <script src="datos.js"></script>
+  <script src="xlsx.full.min.js"></script>
+  <script>
+  const VERSION = '1.4.0-compartida';
+  const ESTADO = 'estable';
+  const MODO_COMPARTIDO = true;   // versión publicada (GitHub Pages): solo lectura + datos del local
+  const DATOS_JSON = 'datos.json';
+  const DATOS_FECHA_LS = 'compartido_fecha';
+  const LS_KEY = 'gocuotas_v1';
+  const INTERES_DEFAULT = 25;
+  const TOTAL_CUOTAS = 9;
+  const CUOTAS_RESTANTES = 8;
+
+  const MODELOS_DEFAULT = [
+    { nombre: 'MOTOROLA G06 4+128GB', precio: 339999 },
+    { nombre: 'MOTOROLA G17 4+128GB', precio: 439999 },
+    { nombre: 'MOTOROLA G17 4+256GB', precio: 499999 }
+  ];
+
+  // Categorías (para clasificar los productos del stock y agrupar el mensaje)
+  const CATEGORIAS = [
+    { nombre: 'Celulares', emoji: '📱' },
+    { nombre: 'Accesorios', emoji: '🔌' },
+    { nombre: 'Electrodomésticos', emoji: '🧺' },
+    { nombre: 'Tablets', emoji: '🖥️' },
+    { nombre: 'Notebooks', emoji: '💻' },
+    { nombre: 'Otros', emoji: '📦' }
+  ];
+
+  // Celulares de la PLANILLA DE PRECIOS PÚBLICOS -> se ofrecen como EXTRAS (no como modelo base de GO CUOTAS).
+  // Precio: hoja CELULARES = columna "DEBITO, 1, 3 y 6 CUOTAS SIN INTERES NAVE".
+  //         hoja IPHONE USADOS = columna "DEBITO, 1 y 3 CUOTAS SIN INTERES CON MP / GO CUOTAS".
+  const CELULARES_EXTRA = [
+    { articulo: 'NOKIA 106', precio: 89999 },
+    { articulo: 'MOTOROLA G06 4+64GB', precio: 299999 },
+    { articulo: 'MOTOROLA G06 4+128GB', precio: 339999 },
+    { articulo: 'MOTOROLA G15 4+256GB', precio: 419999 },
+    { articulo: 'MOTOROLA G17 4+128GB', precio: 439999 },
+    { articulo: 'MOTOROLA G17 4+256GB', precio: 499999 },
+    { articulo: 'MOTOROLA G57 8+256GB', precio: 699999 },
+    { articulo: 'MOTOROLA G67 4+256GB', precio: 749999 },
+    { articulo: 'MOTOROLA G77 8+256GB', precio: 799999 },
+    { articulo: 'MOTOROLA EDGE 70 12+512GB', precio: 1599999 },
+    { articulo: 'MOTOROLA EDGE 70 FUSION 8+256GB', precio: 1099999 },
+    { articulo: 'SAMSUNG A07 4+128 4G', precio: 379999 },
+    { articulo: 'SAMSUNG A07 4+64 4G', precio: 299999 },
+    { articulo: 'SAMSUNG A16 4+128GB', precio: 399999 },
+    { articulo: 'SAMSUNG A17 4+128GB 4G', precio: 499999 },
+    { articulo: 'SAMSUNG A26 8+256 5G', precio: 799999 },
+    { articulo: 'SAMSUNG A27 8+256 5G', precio: 1049999 },
+    { articulo: 'SAMSUNG A36 8+256 5G', precio: 899999 },
+    { articulo: 'SAMSUNG A56', precio: 1199999 },
+    { articulo: 'SAMSUNG A37 8+256 5G', precio: 1199999 },
+    { articulo: 'SAMSUNG A57 8+256 5G', precio: 1399999 },
+    { articulo: 'SAMSUNG S26 12+256GB', precio: 2499999 },
+    { articulo: 'SAMSUNG S26 PLUS 12+256GB', precio: 2699999 },
+    { articulo: 'SAMSUNG S26 ULTRA 12+256GB', precio: 3199999 },
+    { articulo: 'XIAOMI REDMI A7PRO 4GB+128GB', precio: 349999 },
+    { articulo: 'XIAOMI REDMI 15C 8GB+256GB', precio: 449999 },
+    { articulo: 'XIAOMI REDMI NOTE 15 8+256GB', precio: 599999 },
+    { articulo: 'XIAOMI REDMI NOTE 15 PRO 8+256GB', precio: 799999 },
+    { articulo: 'XIAOMI REDMI NOTE 15 PRO PLUS 12GB 512GB', precio: 1199999 },
+    { articulo: 'IPHONE 16 128GB', precio: 2199999 },
+    { articulo: 'IPHONE 17 256GB', precio: 2499999 },
+    { articulo: 'IPHONE 17 PRO 256GB', precio: 3199999 },
+    { articulo: 'IPHONE 17 PRO MAX 256GB', precio: 3499999 },
+    { articulo: 'IPHONE 18 PRO 256GB', precio: 3799999 },
+    { articulo: 'IPHONE 18 PRO MAX 256GB', precio: 4399999 },
+    { articulo: 'IPHONE 13 (USADO) 128GB', precio: 899999 },
+    { articulo: 'IPHONE 13 PRO (USADO) 128GB', precio: 1299999 },
+    { articulo: 'IPHONE 14 (USADO) 128GB', precio: 999999 },
+    { articulo: 'IPHONE 14 PRO (USADO) 128GB', precio: 1399999 },
+    { articulo: 'IPHONE 15 (USADO) 128GB', precio: 1299999 },
+    { articulo: 'IPHONE 15 PRO (USADO) 128GB', precio: 1599999 },
+    { articulo: 'IPHONE 15 PRO MAX (USADO) 128GB', precio: 1999999 },
+    { articulo: 'IPHONE 16 PRO (USADO) 128GB', precio: 2199999 },
+    { articulo: 'IPHONE 16 PRO MAX (USADO) 256GB', precio: 2499999 }
+  ];
+
+  // ---- utilidades ----
+  // Limpia el texto y devuelve SOLO los dígitos.
+  // Ej: "1.423.696" -> "1423696" · "aprobado $1.423.696 pesos" -> "1423696" · "1 234" -> "1234"
+  function soloDigitos(v) {
+    if (v === null || v === undefined) return '';
+    return String(v).replace(/\D/g, '');
+  }
+  function toNumber(v) {
+    if (v === null || v === undefined || v === '') return 0;
+    if (typeof v === 'number') return isNaN(v) ? 0 : v;
+    let s = String(v).trim();
+    if (!s) return 0;
+    // Deja únicamente dígitos, separadores (punto/coma) y signo; borra letras, espacios y símbolos.
+    s = s.replace(/[^\d.,-]/g, '');
+    if (!s) return 0;
+    const neg = s.charAt(0) === '-';
+    s = s.replace(/-/g, '');
+    const dots = (s.match(/\./g) || []).length;
+    const commas = (s.match(/,/g) || []).length;
+    if (commas && dots) {
+      // Hay coma y punto: el último actúa como separador decimal.
+      if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
+      else s = s.replace(/,/g, '');
+    } else if (commas) {
+      // Varias comas = separadores de miles (1,423,696). Una sola coma = decimal.
+      s = (commas > 1) ? s.replace(/,/g, '') : s.replace(',', '.');
+    } else if (dots > 1) {
+      // Varios puntos = separadores de miles (1.423.696).
+      s = s.replace(/\./g, '');
+    }
+    const n = parseFloat(s);
+    return isNaN(n) ? 0 : (neg ? -n : n);
+  }
+  function fmt(n) {
+    n = Math.round(n);
+    const neg = n < 0;
+    const s = String(Math.abs(n));
+    return (neg ? '-' : '') + s.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function norm(s) {
+    return String(s).trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+  function sinAcentos(s) {
+    return norm(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+  // Quita espacios de más y recorta (conservando mayúsculas) para nombres de productos.
+  function limpiarNombre(s) {
+    return String(s || '').replace(/\s+/g, ' ').trim();
+  }
+  // Clasifica un artículo del stock en una de las categorías (o "Otros")
+  function categoriaDe(grupo, tipo, articulo) {
+    const G = sinAcentos(grupo), T = sinAcentos(tipo);
+    if (T.indexOf('tablet') >= 0) return 'Tablets';
+    if (T.indexOf('notebook') >= 0 || T.indexOf('laptop') >= 0 || T.indexOf('portatil') >= 0) return 'Notebooks';
+    if (G.indexOf('electrodomestic') >= 0 || G.indexOf('electro') >= 0 || G.indexOf('cocina') >= 0 ||
+        G.indexOf('cuidado personal') >= 0 || G.indexOf('iluminacion') >= 0) return 'Electrodomésticos';
+    if (G.indexOf('accesorios') >= 0 || G.indexOf('audio') >= 0 || G.indexOf('computacion') >= 0 ||
+        G.indexOf('videojuego') >= 0) return 'Accesorios';
+    if (G.indexOf('celular') >= 0 || T.indexOf('celular') >= 0 || T.indexOf('smartphone') >= 0) return 'Celulares';
+    return 'Otros';
+  }
+  function fmtFecha(d) {
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    return dd + '/' + mm + '/' + d.getFullYear();
+  }
+  // ---- estado ----
+  let state = {
+    stock: null,
+    celulares: null,
+    modelos: MODELOS_DEFAULT.map(m => ({ nombre: m.nombre, precio: m.precio })),
+    limite: '',
+    modeloSel: MODELOS_DEFAULT[0].nombre,
+    extras: [],
+    interes: INTERES_DEFAULT,
+    recargoRevendedor: false,
+    recargoLucas: false
+  };
+
+  function defaultState() {
+    return {
+      stock: null,
+      celulares: null,
+      modelos: MODELOS_DEFAULT.map(m => ({ nombre: m.nombre, precio: m.precio })),
+      limite: '',
+      modeloSel: MODELOS_DEFAULT[0].nombre,
+      extras: [],
+      interes: INTERES_DEFAULT,
+      recargoRevendedor: false,
+      recargoLucas: false
+    };
+  }
+
+  // ---- persistencia ----
+  function saveState() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} syncGuardar(); }
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return;
+      const p = JSON.parse(raw);
+      if (!p || typeof p !== 'object') return;
+      state.stock = p.stock || null;
+      state.celulares = p.celulares || null;
+      if (Array.isArray(p.modelos) && p.modelos.length) state.modelos = p.modelos;
+      state.limite = p.limite != null ? p.limite : '';
+      state.modeloSel = p.modeloSel || '';
+      state.extras = Array.isArray(p.extras) ? p.extras.map(e => ({
+        codigo: e.codigo || '',
+        articulo: e.articulo,
+        precio: e.precio,
+        categoria: e.categoria || 'Otros',
+        origen: e.origen || (e.categoria === 'Celulares' ? 'cel' : 'stock'),
+        stock: e.stock != null ? e.stock : null,
+        qty: e.qty || 1
+      })) : [];
+      state.interes = p.interes != null ? p.interes : INTERES_DEFAULT;
+      state.recargoRevendedor = !!p.recargoRevendedor;
+      state.recargoLucas = !!p.recargoLucas;
+      if (!state.modelos.some(m => m.nombre === state.modeloSel)) {
+        state.modeloSel = state.modelos[0] ? state.modelos[0].nombre : '';
+      }
+    } catch (e) {}
+  }
+
+  // ---- sincronización compartida (Panel) ----
+  const APP_KEY = 'gocuotas';
+  let SOLO_LECTURA = false;
+  function camposCompartidos() {
+    return { stock: state.stock, celulares: state.celulares, modelos: state.modelos, interes: state.interes };
+  }
+  function aplicarCompartidos(d) {
+    if (!d) return;
+    if (d.stock) state.stock = d.stock;
+    if (d.celulares) state.celulares = d.celulares;
+    if (Array.isArray(d.modelos) && d.modelos.length) state.modelos = d.modelos;
+    if (d.interes != null) state.interes = d.interes;
+  }
+  function aplicarModoLectura() {
+    let b = document.getElementById('bannerSoloLectura');
+    if (!SOLO_LECTURA) { if (b) b.style.display = 'none'; return; }
+    if (!b) {
+      b = document.createElement('div');
+      b.id = 'bannerSoloLectura';
+      b.style.cssText = 'background:#fff3cd;color:#856404;border:1px solid #e0a800;padding:10px 16px;border-radius:10px;margin:16px auto 0;max-width:1060px;font-size:.9rem;text-align:center;';
+      b.textContent = MODO_COMPARTIDO
+        ? ('🔒 Calculadora del local · datos al ' + (DATOS_TEXTO || 'día de hoy') + ' · solo lectura. Se actualizan solos al recargar la página.')
+        : '🔒 Datos compartidos desde la PC madre (solo lectura). La carga de Excel y la configuración están bloqueadas.';
+      document.body.insertBefore(b, document.body.firstChild);
+    }
+    b.style.display = 'block';
+    const cont = document.getElementById('tabConfig');
+    if (cont) {
+      cont.querySelectorAll('input, button, select').forEach(function (el) { el.disabled = true; });
+      cont.querySelectorAll('.drop').forEach(function (el) { el.style.pointerEvents = 'none'; el.style.opacity = '.6'; });
+    }
+  }
+  // ---- modo compartido (versión publicada) ----
+  let DATOS_TEXTO = '';
+  async function cargarDatosCompartidos() {
+    let d = null;
+    try {
+      const r = await fetch(DATOS_JSON + '?v=' + Date.now(), { cache: 'no-store' });
+      if (r.ok) d = await r.json();
+    } catch (e) {}
+    if (!d) d = window.DATOS_COMPARTIDOS || null;
+    if (!d || !d.datos) return;
+    DATOS_TEXTO = d.fechaTexto || '';
+    let fechaGuardada = null, previo = null;
+    try {
+      fechaGuardada = localStorage.getItem(DATOS_FECHA_LS);
+      previo = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+    } catch (e) {}
+    if (fechaGuardada === d.fecha && previo && previo.stock) return; // ya está al día
+    const nuevo = {
+      stock: d.datos.stock || (previo && previo.stock) || null,
+      celulares: d.datos.celulares || (previo && previo.celulares) || null,
+      modelos: (Array.isArray(d.datos.modelos) && d.datos.modelos.length) ? d.datos.modelos : ((previo && previo.modelos) || []),
+      interes: (d.datos.interes != null) ? d.datos.interes : ((previo && previo.interes != null) ? previo.interes : INTERES_DEFAULT),
+      limite: '', modeloSel: '', extras: [], recargoRevendedor: false, recargoLucas: false
+    };
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify(nuevo));
+      localStorage.setItem(DATOS_FECHA_LS, d.fecha);
+    } catch (e) {}
+  }
+
+  function syncGuardar() {
+    if (SOLO_LECTURA) return;
+    try {
+      fetch('/api/datos/' + APP_KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(camposCompartidos()) });
+    } catch (e) {}
+  }
+  async function syncCargar() {
+    try {
+      const r = await fetch('/api/datos/' + APP_KEY, { cache: 'no-store' });
+      if (r.ok) {
+        const j = await r.json();
+        SOLO_LECTURA = !!j.soloLectura;
+        aplicarCompartidos(j.datos);
+      }
+    } catch (e) {}
+    if (SOLO_LECTURA) { syncInputs(); render(); }
+    aplicarModoLectura();
+  }
+
+  // ---- cálculo ----
+  function precioConInteres(base) {
+    return Math.round(base * (1 + state.interes / 100));
+  }
+  function calcular() {
+    const limite = toNumber(state.limite) || 0;
+    const modelo = state.modelos.find(m => m.nombre === state.modeloSel);
+    const baseCel = modelo ? toNumber(modelo.precio) : 0;
+    const totalExtras = state.extras.reduce((s, e) => s + toNumber(e.precio) * (e.qty || 1), 0);
+    // Recargos: se aplican al PRECIO BASE (antes del interés de GO CUOTAS).
+    // Son aditivos: revendedores +10% y Lucas +30% -> hasta +40% si ambos están prendidos.
+    let recargo = 0;
+    if (state.recargoRevendedor) recargo += 0.10;
+    if (state.recargoLucas) recargo += 0.30;
+    const base = Math.round((baseCel + totalExtras) * (1 + recargo));
+    const precio = precioConInteres(base);
+    const m = Math.min(limite, precio);
+    const cuota = Math.ceil(m / TOTAL_CUOTAS / 100) * 100 - 1;
+    const paraRetirar = (limite >= precio) ? cuota : (precio - CUOTAS_RESTANTES * cuota);
+    const total = paraRetirar + CUOTAS_RESTANTES * cuota;
+    return { limite, base, totalExtras, precio, cuota, paraRetirar, total };
+  }
+  function generarMensaje(c) {
+    let txt = '*GO CUOTAS* 🟢\n' +
+      'Te habilitamos *$' + fmt(c.limite) + '* para comprar *SOLO CELULARES*, en hasta *' + TOTAL_CUOTAS + ' cuotas*.\n\n' +
+      '📱 *Tu equipo:*\n' +
+      '- ' + state.modeloSel;
+    if (state.extras.length) {
+      const grupos = {};
+      state.extras.forEach(e => {
+        const cat = e.categoria || 'Otros';
+        (grupos[cat] = grupos[cat] || []).push(e);
+      });
+      const orden = CATEGORIAS.map(x => x.nombre);
+      const emoji = {};
+      CATEGORIAS.forEach(x => { emoji[x.nombre] = x.emoji; });
+      const cats = Object.keys(grupos).sort((a, b) => {
+        const ia = orden.indexOf(a), ib = orden.indexOf(b);
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+      });
+      txt += '\n\n🛒 *Extras:*';
+      cats.forEach(cat => {
+        txt += '\n' + (emoji[cat] ? emoji[cat] + ' ' : '') + '*' + cat + '*';
+        // Agrupa artículos repetidos del mismo nombre para mostrar la cantidad (ej: "HYDROGEL MATTE x2").
+        const cant = {};
+        const ordenCat = [];
+        grupos[cat].forEach(e => {
+          if (cant[e.articulo] === undefined) { cant[e.articulo] = 0; ordenCat.push(e.articulo); }
+          cant[e.articulo] += (e.qty || 1);
+        });
+        ordenCat.forEach(nombre => { txt += '\n- ' + nombre + (cant[nombre] > 1 ? ' x' + cant[nombre] : ''); });
+      });
+    }
+    txt += '\n\n💳 Para retirar pagás *$' + fmt(c.paraRetirar) + '* (con tarj. de débito)\n' +
+      '_Luego te quedan ' + CUOTAS_RESTANTES + ' cuotas de $' + fmt(c.cuota) + ' (se cobran automáticamente)_';
+    return txt;
+  }
+  // ---- lectura del stock ----
+  function parseStock(aoa) {
+    let headerIdx = -1;
+    for (let i = 0; i < Math.min(aoa.length, 12); i++) {
+      const row = aoa[i] || [];
+      if (row.some(c => norm(c) === 'articulo')) { headerIdx = i; break; }
+    }
+    if (headerIdx < 0) throw new Error('No se encontró la fila de encabezados (esperaba la columna "Articulo").');
+    const header = (aoa[headerIdx] || []).map(c => norm(c));
+    const iArticulo = header.indexOf('articulo');
+    const iCodigo = header.indexOf('codigo articulo');
+    const iPrecio = header.indexOf('precio');
+    const iNeto = header.indexOf('neto');
+    const iStock = header.indexOf('stock');
+    const iGrupo = header.indexOf('grupo');
+    const iMarca = header.indexOf('marca');
+    const iTipo = header.indexOf('tipo');
+    const iId = header.indexOf('id articulo');
+    if (iArticulo < 0) throw new Error('No se encontró la columna "Articulo".');
+    let fecha = null;
+    for (let i = 0; i < headerIdx; i++) {
+      const txt = String((aoa[i] || []).join(' ') || '');
+      const mm = txt.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+      if (mm) { fecha = new Date(+mm[3], +mm[2] - 1, +mm[1]); break; }
+    }
+    const articulos = [];
+    for (let r = headerIdx + 1; r < aoa.length; r++) {
+      const row = aoa[r] || [];
+      const articulo = String(row[iArticulo] || '').trim();
+      if (!articulo) continue;
+      const precio = iPrecio >= 0 ? toNumber(row[iPrecio]) : (iNeto >= 0 ? toNumber(row[iNeto]) : 0);
+      if (!precio) continue;
+      const grupo = iGrupo >= 0 ? String(row[iGrupo] || '').trim() : '';
+      const tipo = iTipo >= 0 ? String(row[iTipo] || '').trim() : '';
+      articulos.push({
+        id: iId >= 0 ? String(row[iId] || '').trim() : '',
+        codigo: iCodigo >= 0 ? String(row[iCodigo] || '').trim() : '',
+        articulo: articulo,
+        precio: precio,
+        stock: iStock >= 0 ? toNumber(row[iStock]) : 0,
+        grupo: grupo,
+        marca: iMarca >= 0 ? String(row[iMarca] || '').trim() : '',
+        tipo: tipo,
+        categoria: categoriaDe(grupo, tipo, articulo)
+      });
+    }
+    if (!articulos.length) throw new Error('El archivo no contiene artículos con precio.');
+    return { fecha, articulos };
+  }
+
+  function procesarArchivo(file) {
+    subirAlPanel('stock', file);
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      try {
+        const data = new Uint8Array(e.target.result);
+        const wb = XLSX.read(data, { type: 'array' });
+        if (!wb.SheetNames.length) throw new Error('El archivo no tiene hojas.');
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+        const parsed = parseStock(aoa);
+        state.stock = {
+          nombre: file.name,
+          guardadoEl: new Date().toISOString(),
+          fecha: parsed.fecha ? parsed.fecha.toISOString() : null,
+          articulos: parsed.articulos
+        };
+        saveState();
+        mostrarInfo('📦 Stock cargado: ' + file.name + ' (' + parsed.articulos.length + ' artículos).');
+        render();
+      } catch (err) {
+        mostrarError(err.message || 'No se pudo leer el archivo.');
+      }
+    };
+    reader.onerror = function () { mostrarError('No se pudo leer el archivo.'); };
+    reader.readAsArrayBuffer(file);
+  }
+
+  // ---- lectura de la planilla de celulares ----
+  // Convierte una celda de precio (número o texto tipo "$1.234.567,89") a número entero.
+  function precioDe(v) {
+    if (v === null || v === undefined || v === '') return 0;
+    if (typeof v === 'number') return Math.round(v);
+    const n = Number(soloDigitos(v));
+    return isNaN(n) ? 0 : n;
+  }
+
+  function parseCelulares(wb) {
+    const articulos = [];
+    // Hoja CELULARES: el precio de GO CUOTAS está en la columna "DEBITO, 1, 3 y 6 CUOTAS SIN INTERES NAVE".
+    const cel = wb.Sheets && wb.Sheets['CELULARES'];
+    if (cel) {
+      const aoa = XLSX.utils.sheet_to_json(cel, { header: 1, raw: true, defval: '' });
+      let headerIdx = -1, iPrecio = -1;
+      for (let i = 0; i < Math.min(aoa.length, 12); i++) {
+        const row = aoa[i] || [];
+        const j = row.findIndex(c => sinAcentos(c).indexOf('debito') >= 0 && sinAcentos(c).indexOf('sin interes') >= 0);
+        if (j >= 0) { headerIdx = i; iPrecio = j; break; }
+      }
+      if (headerIdx >= 0 && iPrecio >= 0) {
+        for (let r = headerIdx + 1; r < aoa.length; r++) {
+          const row = aoa[r] || [];
+          const articulo = limpiarNombre(row[0]);
+          const precio = precioDe(row[iPrecio]);
+          if (!articulo || !precio) continue;
+          articulos.push({ articulo: articulo, precio: precio });
+        }
+      }
+    }
+    // Hoja IPHONE USADOS: precio en "DEBITO, 1 y 3 CUOTAS SIN INTERES CON MP / GO CUOTAS".
+    const iph = wb.Sheets && wb.Sheets['IPHONE USADOS'];
+    if (iph) {
+      const aoa = XLSX.utils.sheet_to_json(iph, { header: 1, raw: true, defval: '' });
+      let headerIdx = -1, iModelo = -1, iGb = -1, iPrecio = -1;
+      for (let i = 0; i < Math.min(aoa.length, 12); i++) {
+        const row = aoa[i] || [];
+        if (row.some(c => norm(c) === 'modelo')) {
+          headerIdx = i;
+          iModelo = row.findIndex(c => norm(c) === 'modelo');
+          iGb = row.findIndex(c => norm(c) === 'gb');
+          iPrecio = row.findIndex(c => sinAcentos(c).indexOf('debito') >= 0 && sinAcentos(c).indexOf('sin interes') >= 0);
+          break;
+        }
+      }
+      if (headerIdx >= 0 && iModelo >= 0 && iPrecio >= 0) {
+        for (let r = headerIdx + 1; r < aoa.length; r++) {
+          const row = aoa[r] || [];
+          const modelo = limpiarNombre(row[iModelo]);
+          const precio = precioDe(row[iPrecio]);
+          if (!modelo || !precio) continue;
+          const gb = limpiarNombre(row[iGb]);
+          const articulo = modelo + ' (USADO)' + (gb ? ' ' + gb.toUpperCase() : '');
+          articulos.push({ articulo: articulo, precio: precio });
+        }
+      }
+    }
+    if (!articulos.length) throw new Error('No se encontraron celulares con precio en la planilla (hojas "CELULARES" e "IPHONE USADOS").');
+    return articulos;
+  }
+
+  function procesarArchivoCelulares(file) {
+    subirAlPanel('precios', file);
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      try {
+        const data = new Uint8Array(e.target.result);
+        const wb = XLSX.read(data, { type: 'array' });
+        const articulos = parseCelulares(wb);
+        state.celulares = {
+          nombre: file.name,
+          guardadoEl: new Date().toISOString(),
+          articulos: articulos
+        };
+        saveState();
+        mostrarInfoCelus('📱 Celulares cargados: ' + file.name + ' (' + articulos.length + ' modelos).');
+        render();
+      } catch (err) {
+        mostrarErrorCelus(err.message || 'No se pudo leer la planilla de celulares.');
+      }
+    };
+    reader.onerror = function () { mostrarErrorCelus('No se pudo leer el archivo.'); };
+    reader.readAsArrayBuffer(file);
+  }
+
+  // ---- mensajes de estado ----
+  function mostrarError(msg) { const el = document.getElementById('estado'); el.className = 'estado error'; el.textContent = msg; }
+  function mostrarInfo(msg) { const el = document.getElementById('estado'); el.className = 'estado info'; el.textContent = msg; }
+  function mostrarErrorCelus(msg) { const el = document.getElementById('estadoCelus'); el.className = 'estado error'; el.textContent = msg; }
+  function mostrarInfoCelus(msg) { const el = document.getElementById('estadoCelus'); el.className = 'estado info'; el.textContent = msg; }
+  function limpiarEstado() { const el = document.getElementById('estado'); el.className = 'estado'; el.textContent = ''; const el2 = document.getElementById('estadoCelus'); el2.className = 'estado'; el2.textContent = ''; }
+
+  // ---- render ----
+  function renderStockInfo() {
+    const el = document.getElementById('stockInfo');
+    if (state.stock && state.stock.articulos.length) {
+      const f = state.stock.fecha ? ' (al ' + fmtFecha(new Date(state.stock.fecha)) + ')' : '';
+      el.innerHTML = '📦 <b>' + esc(state.stock.nombre) + '</b> — ' + state.stock.articulos.length + ' artículos cargados' + f + '.';
+    } else {
+      el.innerHTML = 'Todavía no cargaste ningún stock. Arrastrá el archivo <b>Informe_Stock_Articulos</b> para poder agregar accesorios.';
+    }
+  }
+  function renderCelusInfo() {
+    const el = document.getElementById('celusInfo');
+    if (state.celulares && state.celulares.articulos && state.celulares.articulos.length) {
+      el.innerHTML = '📱 <b>' + esc(state.celulares.nombre) + '</b> — ' + state.celulares.articulos.length + ' celulares cargados.';
+    } else {
+      el.innerHTML = 'Todavía no cargaste la planilla de celulares. Se usan los <b>precargados</b> como respaldo.';
+    }
+  }
+  function renderModelosSelect() {
+    const sel = document.getElementById('selectModelo');
+    sel.innerHTML = '';
+    state.modelos.forEach(m => {
+      const o = document.createElement('option');
+      o.value = m.nombre;
+      o.textContent = m.nombre + ' — $' + fmt(m.precio);
+      sel.appendChild(o);
+    });
+    sel.value = state.modeloSel;
+  }
+  function renderModelosTabla() {
+    const tbody = document.querySelector('#tablaModelos tbody');
+    tbody.innerHTML = '';
+    state.modelos.forEach((m, i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td><input type="text" data-campo="nombre" data-i="' + i + '" value="' + esc(m.nombre) + '"></td>' +
+        '<td class="num"><input type="text" data-campo="precio" data-i="' + i + '" value="' + m.precio + '" inputmode="numeric" style="width:130px;text-align:right;"></td>' +
+        '<td><button class="danger" data-del="' + i + '">Eliminar</button></td>';
+      tbody.appendChild(tr);
+    });
+  }
+  // Stock disponible para un extra ya elegido (null = sin límite, ej. celulares).
+  function stockDeExtra(e) {
+    if (e.origen === 'cel') return null;
+    const cat = catalogoExtras();
+    const it = cat.find(x => x.origen === 'stock' && x.articulo === e.articulo && (x.codigo || '') === (e.codigo || ''));
+    if (it && it.stock != null && !isNaN(Number(it.stock))) return Math.max(0, Number(it.stock));
+    if (e.stock != null && !isNaN(Number(e.stock))) return Math.max(0, Number(e.stock));
+    return null;
+  }
+  function agregarExtra(a) {
+    if (!a) return;
+    const esCel = a.origen === 'cel';
+    const st = esCel ? null : ((a.stock != null && !isNaN(Number(a.stock))) ? Math.max(0, Number(a.stock)) : null);
+    const key = (a.origen || '') + '|' + (a.codigo || '') + '|' + a.articulo + '|' + a.precio;
+    const ex = state.extras.find(e => (((e.origen || '') + '|' + (e.codigo || '') + '|' + e.articulo + '|' + e.precio) === key));
+    if (esCel) {
+      // Celulares: una sola línea, sin cantidad.
+      if (ex) return;
+      state.extras.push({ codigo: a.codigo || '', articulo: a.articulo, precio: a.precio, categoria: a.categoria || categoriaDe(a.grupo, a.tipo, a.articulo), origen: 'cel', stock: null, qty: 1 });
+    } else {
+      if (st === 0) { alert('No hay stock de "' + a.articulo + '".'); return; }
+      if (ex) {
+        if (st != null && (ex.qty || 1) >= st) { alert('Ya alcanzaste el stock máximo de "' + a.articulo + '" (' + st + ').'); return; }
+        ex.qty = (ex.qty || 1) + 1;
+      } else {
+        state.extras.push({ codigo: a.codigo || '', articulo: a.articulo, precio: a.precio, categoria: a.categoria || categoriaDe(a.grupo, a.tipo, a.articulo), origen: 'stock', stock: (st != null ? st : null), qty: 1 });
+      }
+    }
+    saveState();
+    renderExtras();
+    renderResultado();
+  }
+
+  // Catálogo de extras: celulares (subidos o pre-cargados) + artículos del stock (si hay)
+  function catalogoExtras() {
+    const celulares = (state.celulares && state.celulares.articulos && state.celulares.articulos.length)
+      ? state.celulares.articulos
+      : CELULARES_EXTRA;
+    const out = celulares.map(c => ({
+      origen: 'cel', codigo: '', articulo: c.articulo, precio: c.precio,
+      categoria: 'Celulares', marca: '', grupo: '', tipo: '', stock: null
+    }));
+    if (state.stock && state.stock.articulos.length) {
+      state.stock.articulos.forEach(a => out.push({
+        origen: 'stock', codigo: a.codigo || '', articulo: a.articulo, precio: a.precio,
+        categoria: a.categoria || categoriaDe(a.grupo, a.tipo, a.articulo),
+        marca: a.marca || '', grupo: a.grupo || '', tipo: a.tipo || '', stock: a.stock
+      }));
+    }
+    return out;
+  }
+
+  function renderExtras() {
+    const cont = document.getElementById('listaExtras');
+    const aviso = document.getElementById('extrasAviso');
+    cont.innerHTML = '';
+    const tieneStock = !!(state.stock && state.stock.articulos.length);
+    if (aviso) aviso.classList[tieneStock ? 'add' : 'remove']('hidden');
+
+    // renglones de los extras ya elegidos
+    state.extras.forEach((e, i) => {
+      const esCel = e.origen === 'cel';
+      const st = stockDeExtra(e);
+      const qty = e.qty || 1;
+      const row = document.createElement('div');
+      row.className = 'extraFijo';
+      const det =
+        '<div class="det">' + (e.categoria ? '<span class="cat">' + esc(e.categoria) + '</span> ' : '') +
+        (e.codigo ? esc(e.codigo) + ' · ' : '') + '$' + fmt(e.precio) +
+        (!esCel && st != null ? ' · Stock: ' + st : '') + '</div>';
+      let controles;
+      if (esCel) {
+        controles = '<button class="danger" data-rm="' + i + '">✕</button>';
+      } else {
+        const limite = (st != null && qty >= st);
+        controles =
+          '<div class="qtywrap">' +
+          '<div class="qty">' +
+          '<button data-dec="' + i + '" title="Quitar uno">−</button>' +
+          '<span class="n">' + qty + '</span>' +
+          '<button data-inc="' + i + '" title="' + (limite ? 'Sin más stock' : 'Agregar uno') + '"' + (limite ? ' disabled' : '') + '>+</button>' +
+          '<span class="sub">$' + fmt(e.precio * qty) + '</span>' +
+          '</div>' +
+          '<button class="danger" data-rm="' + i + '" title="Eliminar">✕</button>' +
+          '</div>';
+      }
+      row.innerHTML = '<div><div class="nom">' + esc(e.articulo) + '</div>' + det + '</div>' + controles;
+      cont.appendChild(row);
+    });
+
+    // renglón buscador (siempre uno vacío al final)
+    const row = document.createElement('div');
+    row.className = 'extraRow';
+    row.innerHTML =
+      '<span class="num-tag">Agregar:</span>' +
+      '<div class="combo">' +
+      '<input type="text" class="comboInput" placeholder="Escribí para buscar (celulares, accesorios, etc.)…" autocomplete="off">' +
+      '<div class="comboList hidden"></div>' +
+      '</div>';
+    cont.appendChild(row);
+
+    const input = row.querySelector('.comboInput');
+    const list = row.querySelector('.comboList');
+    const catalogo = catalogoExtras();
+
+    function filtrar() {
+      const q = input.value.trim().toLowerCase();
+      const mostrados = [];
+      for (let i = 0; i < catalogo.length && mostrados.length < 40; i++) {
+        const a = catalogo[i];
+        if (q && (a.articulo + ' ' + a.codigo + ' ' + a.categoria + ' ' + a.marca + ' ' + a.grupo + ' ' + a.tipo).toLowerCase().indexOf(q) < 0) continue;
+        mostrados.push(a);
+      }
+      list.innerHTML = '';
+      if (!mostrados.length) {
+        list.innerHTML = '<div class="item"><span class="det">Sin resultados.</span></div>';
+      } else {
+        mostrados.forEach(a => {
+          const div = document.createElement('div');
+          div.className = 'item';
+          div.innerHTML =
+            '<div class="info"><div class="nom">' + esc(a.articulo) + '</div>' +
+            '<div class="det"><span class="cat">' + esc(a.categoria) + '</span> ' + (a.codigo ? esc(a.codigo) + ' · ' : '') +
+            (a.marca ? esc(a.marca) + ' · ' : '') + (a.origen === 'stock' ? 'Stock: ' + a.stock + ' · ' : '') + '$' + fmt(a.precio) + '</div></div>';
+          div.addEventListener('mousedown', ev => { ev.preventDefault(); agregarExtra(a); });
+          list.appendChild(div);
+        });
+      }
+      list.classList.remove('hidden');
+    }
+
+    input.addEventListener('focus', filtrar);
+    input.addEventListener('input', filtrar);
+    input.addEventListener('keydown', ev => { if (ev.key === 'Escape') { list.classList.add('hidden'); input.blur(); } });
+    input.addEventListener('blur', () => { setTimeout(() => list.classList.add('hidden'), 150); });
+  }
+  // Muestra el estado (prendido/apagado) de los botones de recargo.
+  function renderToggles() {
+    document.getElementById('btnRevendedor').classList.toggle('on', !!state.recargoRevendedor);
+    document.getElementById('btnLucas').classList.toggle('on', !!state.recargoLucas);
+  }
+  function renderResultado() {
+    document.getElementById('reglaInteres').textContent = state.interes + '%';
+    const limite = toNumber(state.limite) || 0;
+    const modelo = state.modelos.find(m => m.nombre === state.modeloSel);
+    const valido = limite > 0 && !!modelo;
+    const res = document.getElementById('resultado');
+    const aviso = document.getElementById('avisoResultado');
+    if (!valido) { res.classList.add('hidden'); aviso.classList.remove('hidden'); return; }
+    aviso.classList.add('hidden');
+    res.classList.remove('hidden');
+    const c = calcular();
+    document.getElementById('resBase').textContent = '$' + fmt(c.base);
+    document.getElementById('resPrecio').textContent = '$' + fmt(c.precio);
+    document.getElementById('resRetirar').textContent = '$' + fmt(c.paraRetirar);
+    document.getElementById('resCuota').textContent = '$' + fmt(c.cuota);
+    document.getElementById('resTotal').textContent = '$' + fmt(c.total);
+    document.getElementById('msgText').value = generarMensaje(c);
+    document.getElementById('copiaEstado').textContent = '';
+  }
+  function render() {
+    renderStockInfo();
+    renderCelusInfo();
+    renderModelosSelect();
+    renderModelosTabla();
+    renderExtras();
+    renderToggles();
+    renderResultado();
+  }
+  // ---- pestañas ----
+  document.querySelectorAll('.tab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const tab = btn.getAttribute('data-tab');
+      document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      document.getElementById('tabCalc').classList.toggle('active', tab === 'calc');
+      document.getElementById('tabConfig').classList.toggle('active', tab === 'config');
+    });
+  });
+
+  // ---- eventos ----
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('fileInput');
+  dropZone.addEventListener('click', () => fileInput.click());
+  ['dragover', 'dragenter'].forEach(ev => dropZone.addEventListener(ev, function (e) { e.preventDefault(); dropZone.classList.add('dragover'); }));
+  ['dragleave', 'drop'].forEach(ev => dropZone.addEventListener(ev, function (e) { e.preventDefault(); dropZone.classList.remove('dragover'); }));
+  dropZone.addEventListener('drop', function (e) {
+    const f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) procesarArchivo(f);
+  });
+  fileInput.addEventListener('change', function (e) {
+    if (e.target.files[0]) procesarArchivo(e.target.files[0]);
+    fileInput.value = '';
+  });
+
+  const dropZoneCelus = document.getElementById('dropZoneCelus');
+  const fileInputCelus = document.getElementById('fileInputCelus');
+  dropZoneCelus.addEventListener('click', () => fileInputCelus.click());
+  ['dragover', 'dragenter'].forEach(ev => dropZoneCelus.addEventListener(ev, function (e) { e.preventDefault(); dropZoneCelus.classList.add('dragover'); }));
+  ['dragleave', 'drop'].forEach(ev => dropZoneCelus.addEventListener(ev, function (e) { e.preventDefault(); dropZoneCelus.classList.remove('dragover'); }));
+  dropZoneCelus.addEventListener('drop', function (e) {
+    const f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) procesarArchivoCelulares(f);
+  });
+  fileInputCelus.addEventListener('change', function (e) {
+    if (e.target.files[0]) procesarArchivoCelulares(e.target.files[0]);
+    fileInputCelus.value = '';
+  });
+
+  document.getElementById('inputLimite').addEventListener('input', function (e) {
+    // Limpia automáticamente: si pegan "1.423.696", con espacios, letras o cualquier
+    // otro carácter, se borra y queda solo el número del monto aprobado.
+    const limpio = soloDigitos(e.target.value);
+    if (e.target.value !== limpio) e.target.value = limpio;
+    state.limite = limpio;
+    saveState();
+    renderResultado();
+  });
+  document.getElementById('inputInteres').addEventListener('input', function (e) {
+    state.interes = toNumber(e.target.value) || 0;
+    saveState();
+    renderResultado();
+  });
+  // Recargos: botones que se prenden y apagan (revendedores +10% / Lucas +30%).
+  document.getElementById('btnRevendedor').addEventListener('click', function () {
+    state.recargoRevendedor = !state.recargoRevendedor;
+    saveState();
+    renderToggles();
+    renderResultado();
+  });
+  document.getElementById('btnLucas').addEventListener('click', function () {
+    state.recargoLucas = !state.recargoLucas;
+    saveState();
+    renderToggles();
+    renderResultado();
+  });
+  document.getElementById('selectModelo').addEventListener('change', function (e) {
+    state.modeloSel = e.target.value;
+    saveState();
+    renderResultado();
+  });
+  document.getElementById('listaExtras').addEventListener('click', function (e) {
+    const inc = e.target.closest && e.target.closest('button[data-inc]');
+    const dec = e.target.closest && e.target.closest('button[data-dec]');
+    const rm = e.target.closest && e.target.closest('button[data-rm]');
+    if (inc) {
+      const i = parseInt(inc.getAttribute('data-inc'), 10);
+      const it = state.extras[i];
+      if (!it) return;
+      const st = stockDeExtra(it);
+      if (st != null && (it.qty || 1) >= st) return;
+      it.qty = (it.qty || 1) + 1;
+    } else if (dec) {
+      const i = parseInt(dec.getAttribute('data-dec'), 10);
+      const it = state.extras[i];
+      if (!it) return;
+      it.qty = (it.qty || 1) - 1;
+      if (it.qty <= 0) state.extras.splice(i, 1);
+    } else if (rm) {
+      const i = parseInt(rm.getAttribute('data-rm'), 10);
+      state.extras.splice(i, 1);
+    } else {
+      return;
+    }
+    saveState();
+    renderExtras();
+    renderResultado();
+  });
+  document.querySelector('#tablaModelos tbody').addEventListener('change', function (e) {
+    const inp = e.target;
+    if (inp.getAttribute('data-i') === null) return;
+    const i = parseInt(inp.getAttribute('data-i'), 10);
+    const campo = inp.getAttribute('data-campo');
+    if (isNaN(i) || !campo || !state.modelos[i]) return;
+    if (campo === 'nombre') {
+      const nuevo = inp.value.trim();
+      if (!nuevo) { renderModelosTabla(); return; }
+      if (state.modelos.some((m, j) => j !== i && m.nombre === nuevo)) { mostrarError('Ya existe un modelo con ese nombre.'); renderModelosTabla(); return; }
+      const viejo = state.modelos[i].nombre;
+      state.modelos[i].nombre = nuevo;
+      if (state.modeloSel === viejo) state.modeloSel = nuevo;
+    } else if (campo === 'precio') {
+      state.modelos[i].precio = toNumber(inp.value) || 0;
+    }
+    saveState();
+    renderModelosSelect();
+    renderModelosTabla();
+    renderResultado();
+  });
+  document.querySelector('#tablaModelos tbody').addEventListener('click', function (e) {
+    const btn = e.target.closest && e.target.closest('button[data-del]');
+    if (!btn) return;
+    const i = parseInt(btn.getAttribute('data-del'), 10);
+    if (isNaN(i) || !state.modelos[i]) return;
+    if (state.modelos.length <= 1) { mostrarError('Tiene que haber al menos un modelo.'); return; }
+    state.modelos.splice(i, 1);
+    if (!state.modelos.some(m => m.nombre === state.modeloSel)) state.modeloSel = state.modelos[0].nombre;
+    saveState();
+    renderModelosSelect();
+    renderModelosTabla();
+    renderResultado();
+  });
+
+  document.getElementById('btnAgregarModelo').addEventListener('click', function () {
+    const nombre = document.getElementById('nuevoModelo').value.trim();
+    const precio = toNumber(document.getElementById('nuevoPrecio').value) || 0;
+    if (!nombre) { mostrarError('Escribí el nombre del modelo.'); return; }
+    if (!precio) { mostrarError('Escribí el precio base del modelo.'); return; }
+    if (state.modelos.some(m => m.nombre.toLowerCase() === nombre.toLowerCase())) { mostrarError('Ya existe un modelo con ese nombre.'); return; }
+    state.modelos.push({ nombre: nombre, precio: precio });
+    document.getElementById('nuevoModelo').value = '';
+    document.getElementById('nuevoPrecio').value = '';
+    saveState();
+    renderModelosSelect();
+    renderModelosTabla();
+    renderResultado();
+  });
+
+  function fallbackCopy(ok, fail) {
+    const ta = document.getElementById('msgText');
+    ta.focus(); ta.select();
+    try { document.execCommand('copy') ? ok() : fail(); } catch (e) { fail(); }
+  }
+  function copiar() {
+    const ta = document.getElementById('msgText');
+    const txt = ta.value;
+    if (!txt) return;
+    const fb = document.getElementById('copiaEstado');
+    const ok = () => { fb.textContent = '✅ ¡Copiado!'; setTimeout(() => { fb.textContent = ''; }, 2500); };
+    const fail = () => { fb.textContent = 'No se pudo copiar automáticamente. Seleccioná el texto y usá Ctrl+C.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(ok, () => fallbackCopy(ok, fail));
+    } else {
+      fallbackCopy(ok, fail);
+    }
+  }
+  document.getElementById('btnCopiar').addEventListener('click', copiar);
+
+  document.getElementById('btnBorrar').addEventListener('click', function () {
+    if (!confirm('¿Borrar todos los datos guardados (stock, modelos, presupuesto)?')) return;
+    try { localStorage.removeItem(LS_KEY); } catch (e) {}
+    state = defaultState();
+    syncInputs();
+    limpiarEstado();
+    render();
+  });
+
+  function syncInputs() {
+    // Sanea el valor guardado (por si quedó de antes con puntos, espacios o letras).
+    state.limite = soloDigitos(state.limite);
+    document.getElementById('inputLimite').value = state.limite;
+    document.getElementById('inputInteres').value = state.interes;
+  }
+  function updateVersionTag() {
+    document.getElementById('versionTag').textContent = VERSION;
+  }
+
+  // ---- Conexión con el Panel (depósito central de Excel) ----
+  async function panelLista() {
+    try { const r = await fetch('/api/archivos', { cache: 'no-store' }); if (r.ok) return (await r.json()).archivos || {}; } catch (e) {}
+    return null;
+  }
+  function subirAlPanel(tipo, file) {
+    try { fetch('/api/archivos/' + tipo, { method: 'POST', headers: { 'Content-Type': file.type || 'application/octet-stream', 'X-Nombre': encodeURIComponent(file.name) }, body: file }).then(r => r.json()).then(j => { if (j && j.archivo && j.archivo.fecha) localStorage.setItem('panel_fecha_' + tipo, j.archivo.fecha); }).catch(function () {}); } catch (e) {}
+  }
+  async function bajarDelPanelGo() {
+    const lista = await panelLista();
+    if (!lista) return;
+    const s = lista.stock;
+    if (s && s.cargado && s.fecha && localStorage.getItem('panel_fecha_stock') !== s.fecha) {
+      try {
+        const r = await fetch('/api/archivos/stock', { cache: 'no-store' });
+        if (r.ok) { const buf = await r.arrayBuffer(); localStorage.setItem('panel_fecha_stock', s.fecha); procesarArchivo(new File([buf], s.nombre || 'stock.xlsx')); }
+      } catch (e) {}
+    }
+    const p = lista.precios;
+    if (p && p.cargado && p.fecha && localStorage.getItem('panel_fecha_precios') !== p.fecha) {
+      try {
+        const r = await fetch('/api/archivos/precios', { cache: 'no-store' });
+        if (r.ok) { const buf = await r.arrayBuffer(); localStorage.setItem('panel_fecha_precios', p.fecha); procesarArchivoCelulares(new File([buf], p.nombre || 'precios.xlsx')); }
+      } catch (e) {}
+    }
+  }
+
+  // ---- inicio ----
+  (async function iniciar() {
+    if (MODO_COMPARTIDO) {
+      SOLO_LECTURA = true;
+      await cargarDatosCompartidos();
+    } else {
+      await syncCargar();
+    }
+    loadState();
+    syncInputs();
+    updateVersionTag();
+    render();
+    if (MODO_COMPARTIDO) {
+      aplicarModoLectura();
+      const av = document.getElementById('extrasAviso');
+      if (av) av.innerHTML = 'Los <b>productos ya están cargados</b> (stock y celulares del local). Escribí para buscar y elegir un extra.';
+    } else {
+      bajarDelPanelGo();
+    }
+  })();
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
