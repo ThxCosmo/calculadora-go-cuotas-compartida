@@ -171,6 +171,7 @@
     max-height: 260px; overflow: auto; box-shadow: 0 6px 16px rgba(0,0,0,.12);
   }
   .comboList .item { cursor: pointer; }
+  .comboList .item.activo { background: #eaf2fa; }
 </style>
 <style>
 /* Formato responsive (PC y celular) */
@@ -971,16 +972,36 @@ img,svg,video,canvas{max-width:100%;height:auto}
     const input = row.querySelector('.comboInput');
     const list = row.querySelector('.comboList');
     const catalogo = catalogoExtras();
+    let mostrados = [];
+    let indice = -1;
+
+    function marcar() {
+      Array.prototype.forEach.call(list.children, (el, i) => {
+        el.classList.toggle('activo', i === indice);
+        if (i === indice) el.scrollIntoView({ block: 'nearest' });
+      });
+    }
+
+    function elegir(ev) {
+      const a = mostrados[indice];
+      if (!a) return;
+      ev.preventDefault();
+      agregarExtra(a);
+      // agregarExtra vuelve a dibujar la lista; re-enfoco el nuevo buscador para seguir escribiendo.
+      const nuevo = cont.querySelector('.extraRow:last-child .comboInput');
+      if (nuevo) nuevo.focus();
+    }
 
     function filtrar() {
       const q = input.value.trim().toLowerCase();
-      const mostrados = [];
+      mostrados = [];
       for (let i = 0; i < catalogo.length && mostrados.length < 40; i++) {
         const a = catalogo[i];
         if (q && (a.articulo + ' ' + a.codigo + ' ' + a.categoria + ' ' + a.marca + ' ' + a.grupo + ' ' + a.tipo).toLowerCase().indexOf(q) < 0) continue;
         mostrados.push(a);
       }
       list.innerHTML = '';
+      indice = mostrados.length ? 0 : -1;
       if (!mostrados.length) {
         list.innerHTML = '<div class="item"><span class="det">Sin resultados.</span></div>';
       } else {
@@ -994,13 +1015,34 @@ img,svg,video,canvas{max-width:100%;height:auto}
           div.addEventListener('mousedown', ev => { ev.preventDefault(); agregarExtra(a); });
           list.appendChild(div);
         });
+        marcar();
       }
       list.classList.remove('hidden');
     }
 
     input.addEventListener('focus', filtrar);
     input.addEventListener('input', filtrar);
-    input.addEventListener('keydown', ev => { if (ev.key === 'Escape') { list.classList.add('hidden'); input.blur(); } });
+    input.addEventListener('keydown', ev => {
+      if (ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        if (list.classList.contains('hidden')) filtrar();
+        if (!mostrados.length) return;
+        indice = (indice + 1) % mostrados.length;
+        marcar();
+      } else if (ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        if (list.classList.contains('hidden')) filtrar();
+        if (!mostrados.length) return;
+        indice = (indice - 1 + mostrados.length) % mostrados.length;
+        marcar();
+      } else if (ev.key === 'Enter') {
+        if (list.classList.contains('hidden')) return;
+        elegir(ev);
+      } else if (ev.key === 'Escape') {
+        list.classList.add('hidden');
+        input.blur();
+      }
+    });
     input.addEventListener('blur', () => { setTimeout(() => list.classList.add('hidden'), 150); });
   }
   // Muestra el estado (prendido/apagado) de los botones de recargo.
